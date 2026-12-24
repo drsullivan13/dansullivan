@@ -2,12 +2,14 @@
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/jersey-10/latin.css";
 import "../styles/site.css";
-import { LINKS } from "../lib/content";
+import { ClientRouter } from "astro:transitions";
+import { landmarks, LINKS } from "../lib/content";
 
-interface Props { title: string; description: string; stock?: string; home?: boolean; image?: string }
-const { title, description, stock = "blue", home = false, image = "/og.png" } = Astro.props;
+interface Props { title: string; description: string; stock?: string; home?: boolean; image?: string; /** The timeline stop this page belongs to. */ stop?: string }
+const { title, description, stock = "blue", home = false, image = "/og.png", stop } = Astro.props;
 const full = home ? title : `${title} | Dan Sullivan`;
 const here = Astro.url.pathname;
+const universe = JSON.stringify((await landmarks()).map(({ id, kind, href, title, date, world, boss }) => ({ id, kind, href, title, date, world, boss }))).replace(/</g, "\\u003c");
 ---
 <!doctype html>
 <html lang="en">
@@ -25,22 +27,28 @@ const here = Astro.url.pathname;
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <ClientRouter />
     <slot name="head" />
   </head>
-  <body data-stock={stock} class:list={{ home }}>
+  <body data-stock={stock} data-stop={stop} class:list={{ home }}>
+    <canvas class="space" aria-hidden="true" transition:persist="space"></canvas>
+    <canvas class="hangar" aria-hidden="true" transition:persist="hangar"></canvas>
+    <script type="application/json" id="universe" is:inline set:html={universe} />
     <a class="skip" href="#main">Skip to content</a>
     {!home && (
-      <header class="bar">
+      <header class="bar window">
         <a class="mark" href="/" aria-label="Dan Sullivan, home"><img src="/sprites/ship.png" width="40" height="40" alt="" /><span>Dan Sullivan</span></a>
         <nav aria-label="Main">
           {LINKS.map((l) => <a href={l.href} aria-current={here.startsWith(l.href) ? "page" : undefined}>{l.label}</a>)}
           <a class="play" href="/">Play</a>
         </nav>
+        <button class="sound" type="button" data-sound hidden>Sound off</button>
       </header>
     )}
     <slot />
-    <footer class="foot">
+    <footer class="foot window">
       <p>Dan Sullivan</p>
+      <p class="tallyho" data-bugs></p>
       <nav aria-label="Elsewhere">
         <a href="https://github.com/drsullivan13" rel="me">GitHub</a>
         <a href="https://www.linkedin.com/in/danielsullivan2025/" rel="me">LinkedIn</a>
@@ -48,5 +56,6 @@ const here = Astro.url.pathname;
         <a href="/rss.xml">RSS</a>
       </nav>
     </footer>
+    <script>import "../voyage/main";</script>
   </body>
 </html>

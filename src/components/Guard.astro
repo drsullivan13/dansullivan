@@ -1,0 +1,10 @@
+---
+import type { Sector } from "../game/sim/data";
+interface Props { sector: Sector }
+const { sector: s } = Astro.props;
+---
+<figure class="guard" data-solid>
+  <p class="say" aria-live="polite">{s.bossLine}</p>
+  <button type="button" data-boss={s.id} aria-label={`Poke ${s.boss}`}><img src={`/sprites/boss${s.id}.png`} width="464" height="464" alt={`${s.boss}, the pixel-art boss of sector ${s.id}`} /></button>
+  <figcaption><b>{s.boss}</b> guards this planet. <a href={`/?sector=${s.id}`}>Fight it</a></figcaption>
+</figure>

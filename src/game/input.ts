@@ -15,16 +15,16 @@ export class Controls {
   /** Menu presses from a gamepad. */
   onPad: (b: "up" | "down" | "left" | "right" | "ok" | "back" | "start") => void = () => {};
 
-  constructor(surface: HTMLElement, tube: HTMLElement, private autofire: () => boolean) {
+  constructor(surface: HTMLElement, tube: HTMLElement, private autofire: () => boolean, signal: AbortSignal) {
     addEventListener("keydown", (e) => {
       const k = KEYS[e.code];
       if (!k || !this.active || e.metaKey || e.ctrlKey || e.altKey) return;
       e.preventDefault();
       if (k === "roll" && !e.repeat) this.rolled = true;
       this.down.add(k + e.code);
-    });
-    addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) this.down.delete(k + e.code); });
-    addEventListener("blur", () => this.release());
+    }, { signal });
+    addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) this.down.delete(k + e.code); }, { signal });
+    addEventListener("blur", () => this.release(), { signal });
     surface.addEventListener("pointerdown", (e) => {
       if (!this.active || (e.target as HTMLElement).closest("button, a")) return;
       if (this.drag) { this.rolled = true; return; } // second finger anywhere: roll back

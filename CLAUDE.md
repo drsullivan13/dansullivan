@@ -11,9 +11,18 @@ The front page is Hotfix, a from-scratch WebGL2 shoot-'em-up. README.md has the 
 - `gfx/view.ts` is cosmetic only and may use `Math.random`.
 - After changing enemies, bosses or numbers, run `bun run test`: the robot pilot, with its shields kept topped up, must clear every sector on every difficulty in under four minutes.
 
+## The universe behind the pages
+
+- Every page is a planet. `landmarks()` in `src/lib/content.ts` merges projects, posts, recipes and `content/journey/*.md` into one timeline, newest first. Position in that list is position in space, so adding content moves planets by itself.
+- `src/cosmos` draws it (one persistent WebGL2 canvas) and `src/voyage` runs the pages: `main.ts` handles arrivals and departures, `ride.ts` the scroll flight, `toys.ts` the playable bits.
+- Pages change through Astro's `ClientRouter`, so scripts run once. Wire anything new inside `arrive()` or `enhance()` and pass the page's `AbortSignal` to every listener and to `every()`.
+- Put `class="window"` on any section space shows through. Nothing is drawn when no window is on screen. Clicks on empty space shoot; mark interactive areas `data-solid`.
+- `boot()` in the game returns a shutdown function. Anything global it starts must stop there.
+- With reduced motion the camera cuts instead of flying, and toys stay still. With no JavaScript every page still reads top to bottom.
+
 ## Content
 
-Markdown in `content/{projects,blog,recipes}`, media in `content/media`, schemas in `src/content.config.ts`. Media stays reachable at `/content/media/*`.
+Markdown in `content/{projects,blog,recipes,journey}`, media in `content/media`, schemas in `src/content.config.ts`. Media stays reachable at `/content/media/*`.
 Sector to page mapping is `SECTORS` in `src/game/sim/data.ts`. Pages without a sector render fine without boss art.
 
 ## Style

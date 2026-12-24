@@ -1,0 +1,33 @@
+---
+import { side } from "../cosmos/universe";
+import { landmarks, type Landmark } from "../lib/content";
+interface Props { stops: Landmark[] }
+const { stops } = Astro.props, last = Math.max(1, stops.length - 1);
+// Words sit on whichever side their planet isn't
+const order = (await landmarks()).map((s) => s.id), flip = (id: string) => side(order.indexOf(id)) < 0;
+---
+<section class="voyage window" id="journey" aria-label="Timeline, newest first">
+  <ol class="stops">
+    {stops.map((s, i) => (
+      <li class:list={["stop", s.kind, { flip: flip(s.id) }]} id={s.id} style={`--i:${i}`}>
+        <div class="stop-frame">
+          <article class="stop-card">
+            <p class="stop-date">{s.label}</p>
+            <h2>{s.href ? <a href={s.href}>{s.title}</a> : s.title}</h2>
+            <p>{s.text}</p>
+            {s.href && <p class="actions"><a class="button" href={s.href} tabindex="-1" aria-hidden="true">{s.cta}</a>{s.kind === "origin" && <a class="button ghost" href="#now">Fast forward to now</a>}</p>}
+          </article>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="deck">
+    <p class="dial" aria-hidden="true"></p>
+    <p class="cue" aria-hidden="true"></p>
+    <button class="play-tape" type="button">Play the tape</button>
+    <nav class="track" aria-label="Jump to a stop" data-solid>
+      {stops.map((s, i) => <a href={`#${s.id}`} style={`left:${(i / last) * 100}%`} class={s.kind}><span class:list={{ flip: i > last / 2 }}>{s.title}</span></a>)}
+      <img class="head" src="/sprites/ship.png" width="33" height="33" alt="" />
+    </nav>
+  </div>
+</section>

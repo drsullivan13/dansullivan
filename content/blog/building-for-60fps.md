@@ -3,6 +3,7 @@ title: "Building for 60fps: A Performance Manifesto"
 subtitle: The technical and philosophical foundations of butter-smooth interfaces.
 date: 2024-09-15
 readTime: 8 min
+toy: frames
 tags:
   - Performance
   - React

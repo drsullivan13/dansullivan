@@ -114,6 +114,9 @@ export class Renderer {
     return tex;
   }
 
+  /** Browsers only allow so many live contexts, so hand this one back. */
+  close() { this.lost = true; this.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
+
   begin() { this.n = 0; }
 
   /** Queue a sprite centred on x, y. Unrotated sprites snap to the pixel grid. */

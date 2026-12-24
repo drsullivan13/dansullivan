@@ -10,7 +10,7 @@ export class Synth {
   private noise!: AudioBuffer; private waves = new Map<number, PeriodicWave>();
   private song: Song | null = null; private name = ""; private step = 0; private next = 0;
   private last: Record<string, number> = {};
-  private rate = 1;
+  private rate = 1; private timer = 0;
   intensity = 0;
   musicVol = 0.7; sfxVol = 0.8;
 
@@ -29,7 +29,7 @@ export class Synth {
     const d = this.noise.getChannelData(0);
     for (let i = 0, v = 0; i < d.length; i++) { if (i % 3 === 0) v = Math.random() * 2 - 1; d[i] = v; }
     this.volumes();
-    window.setInterval(() => this.pump(), 40);
+    this.timer = window.setInterval(() => this.pump(), 40);
     if (this.name) { const n = this.name; this.name = ""; this.play(n); }
   }
   volumes(m = this.musicVol, s = this.sfxVol) {
@@ -38,6 +38,7 @@ export class Synth {
     this.music.gain.setTargetAtTime(m * 0.42, this.ac.currentTime, 0.05);
     this.sfx.gain.setTargetAtTime(s * 0.6, this.ac.currentTime, 0.05);
   }
+  close() { clearInterval(this.timer); void this.ac?.close(); this.ac = null; this.name = ""; }
   suspend() { if (this.ac?.state === "running") void this.ac.suspend(); }
   resume() { if (this.ac?.state === "suspended") void this.ac.resume(); }
 

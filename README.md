@@ -1,8 +1,18 @@
 # dansullivan
 
-My personal site: projects, writing and recipes, guarded by **Hotfix**, a pixel shoot-'em-up that runs on the front page.
+My personal site: a small universe you fly through, guarded by **Hotfix**, a pixel shoot-'em-up that runs on the front page.
 
 ![Hotfix title screen](docs/title.png)
+
+## The voyage
+
+Scroll down and the arcade cabinet falls away into space. Every project, post and recipe is a planet, and distance is time: keep scrolling and you rewind through what I've been up to, back to where it starts.
+
+![Planets on the timeline](docs/voyage.jpg)
+
+- **Fly it** by scrolling, dragging the tape, or pressing *Play the tape*. Following a link flies you to that planet; reaching the end of a page carries you to the next one.
+- **Play with it.** Your ship follows the pointer and shoots bugs. Bosses talk back when poked. Tech stacks float in zero gravity. Ingredients jump into the pot. Each essay comes with a toy that argues its point.
+- **It's just a website underneath.** Real links and headings, no scripts needed to read it, and `prefers-reduced-motion` turns the flight into stills.
 
 ## The game
 
@@ -33,7 +43,19 @@ Set `SITE_URL` when building if the site moves. It is used for canonical links, 
 
 ## Add content
 
-Drop a markdown file in `content/projects`, `content/blog` or `content/recipes`, and media in `content/media`. Frontmatter is checked at build time against `src/content.config.ts`. To make a sector guard a new page, change its `href` in `src/game/sim/data.ts`.
+Drop a markdown file in `content/projects`, `content/blog` or `content/recipes`, and media in `content/media`. It takes its place on the timeline by date. For a moment with no page of its own, such as a new job or a move, add a few lines to `content/journey`:
+
+```md
+---
+title: Moved to a new city
+date: 2023-06-01
+world: moon   # arcade, ocean, eye, paper, pasta, words, star, moon or city
+---
+
+One or two sentences about it.
+```
+
+Frontmatter is checked at build time against `src/content.config.ts`. To make a sector guard a new page, change its `href` in `src/game/sim/data.ts`.
 
 ## How it fits together
 
@@ -44,6 +66,8 @@ Drop a markdown file in `content/projects`, `content/blog` or `content/recipes`,
 | `src/game/gfx` | WebGL2 renderer, sector backdrops, CRT pass, particles and HUD. |
 | `src/game/audio` | Sequencer, tunes and sound effects. |
 | `src/game/app.ts` | Menus, saves, and the loop that ties it together. |
+| `src/cosmos` | The universe: planets, stars, tape effects and the camera, in one shader-driven canvas. |
+| `src/voyage` | The flight, page transitions, your ship and everything playable. |
 | `src/pages` | The Astro site. Fully static. |
 | `scripts/serve.ts` | Small production server for the build. |
 

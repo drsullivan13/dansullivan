@@ -1,16 +1,18 @@
 ---
-import Flyer from "../components/Flyer.astro";
+import Voyage from "../components/Voyage.astro";
 import Base from "../layouts/Base.astro";
-import { day, LINKS, posts, projects, recipes } from "../lib/content";
-const all = await projects(), words = await posts(), food = await recipes();
+import { landmarks, LINKS } from "../lib/content";
+const links = LINKS.filter((l) => !l.href.includes("#"));
 ---
 <Base title="Dan Sullivan, software engineer" description="Dan Sullivan's projects, writing and recipes, guarded by a space shooter." stock="ink" home>
+  <div class="launch window">
   <section class="cab" data-screen="title" aria-label="Hotfix, the game">
     <div class="side left">
       <div class="who">
         <p class="name">Dan Sullivan</p>
         <p>Software engineer. I like learning new technologies and building things, dinner included.</p>
-        <nav aria-label="Main">{LINKS.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
+        <a class="rewind" href="#journey"><b>&lt;&lt;</b> Rewind my journey</a>
+        <nav aria-label="Main">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
       </div>
     </div>
     <div class="tube">
@@ -34,21 +36,8 @@ const all = await projects(), words = await posts(), food = await recipes();
     </div>
     <div class="touch" hidden><p>Drag anywhere to fly</p><button type="button"><span>Roll back</span></button></div>
   </section>
+  </div>
   <dialog class="reader" aria-label="Page preview"><div class="reader-bar"><a class="reader-open" href="/">Open the full page</a><button class="reader-close" type="button">Back to the game</button></div><div class="reader-body"></div></dialog>
 
-  <main id="main" class="below">
-    <section><div class="flyers">{all.map((p) => <Flyer project={p} />)}</div></section>
-    <section class="shelf" data-stock="blue">
-      <h2><a href="/blog">Writing</a></h2>
-      <ul class="posts">{words.map((p) => <li><a href={`/blog/${p.id}`}><h3>{p.data.title}</h3><p>{p.data.subtitle}</p><p class="meta"><time datetime={p.data.date.toISOString()}>{day(p.data.date)}</time></p></a></li>)}</ul>
-    </section>
-    <section class="shelf" data-stock="s4">
-      <h2><a href="/recipes">Recipes</a></h2>
-      <div class="menu-cards">{food.slice(0, 3).map((r) => <a href={`/recipes/${r.id}`}><img src="/sprites/boss4.png" width="232" height="232" alt="" loading="lazy" /><div><h3>{r.data.title}</h3><p>{r.data.description}</p></div></a>)}</div>
-    </section>
-  </main>
-  <script>
-    import { boot } from "../game/app";
-    boot(document.querySelector<HTMLElement>(".cab")!);
-  </script>
+  <main id="main"><Voyage stops={await landmarks()} /></main>
 </Base>

@@ -15,7 +15,9 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const num = (n: number) => n.toLocaleString("en-US");
 const btn = (act: string, label: string, sub = "", cls = "") => `<button type="button" data-act="${act}" class="${cls}"><span>${label}</span>${sub ? `<small>${sub}</small>` : ""}</button>`;
 
-export function boot(cab: HTMLElement) {
+/** Returns a function that shuts the machine down, for when the visitor flies to another page. */
+export function boot(cab: HTMLElement): () => void {
+  const stop = new AbortController(), { signal } = stop;
   const tube = $(".tube", cab), canvas = $<HTMLCanvasElement>("canvas", cab), ui = $(".screen", cab), touchBar = $(".touch", cab);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(pointer: coarse)").matches;
   const sv = load(calm, touch), opt = sv.options, query = new URLSearchParams(location.search);
@@ -25,9 +27,9 @@ export function boot(cab: HTMLElement) {
     console.error(err);
     cab.classList.add("no-gl");
     ui.innerHTML = `<div class="panel"><h2>This tube won't light</h2><p>The game needs WebGL2, which this browser has switched off. Everything else on the site works without it.</p></div>`;
-    return;
+    return () => {};
   }
-  const view = new View(gfx, opt), synth = new Synth(), ctl = new Controls(cab, tube, () => opt.autofire);
+  const view = new View(gfx, opt), synth = new Synth(), ctl = new Controls(cab, tube, () => opt.autofire, signal);
   synth.volumes(opt.music, opt.sfx);
 
   let screen: Screen = "title", back: Screen = "title", world: World | null = null, demo: World = newDemo();
@@ -48,7 +50,8 @@ export function boot(cab: HTMLElement) {
     const playing = s === "play";
     ctl.active = playing; ctl.release();
     cab.dataset.screen = s;
-    document.documentElement.classList.toggle("playing", !["title", "difficulty", "sectors", "scores"].includes(s) && !(s === "options" && back === "title"));
+    const locked = !["title", "difficulty", "sectors", "scores"].includes(s) && !(s === "options" && back === "title");
+    document.documentElement.classList.toggle("playing", locked); if (locked) scrollTo({ top: 0, behavior: "instant" });
     ui.innerHTML = playing ? "" : `<div class="panel ${s}">${SCREENS[s]!()}</div>`;
     touchBar.hidden = !playing;
     if (!playing) focusFirst();
@@ -140,6 +143,7 @@ export function boot(cab: HTMLElement) {
       body.replaceChildren(document.importNode(main, true));
       $<HTMLAnchorElement>(".reader-open", d).href = href;
       d.showModal(); body.scrollTop = 0;
+      document.dispatchEvent(new CustomEvent("site:content", { detail: body }));
     } catch { location.href = href; }
   }
 
@@ -194,7 +198,6 @@ export function boot(cab: HTMLElement) {
   });
   $(".touch button", cab).addEventListener("pointerdown", (e) => { e.preventDefault(); ctl.roll(); });
   $(".pause", cab).addEventListener("click", pause);
-  document.querySelectorAll<HTMLElement>("[data-start]").forEach((b) => b.addEventListener("click", () => { cab.scrollIntoView({ behavior: "smooth" }); act("new"); }));
   $("dialog.reader")?.addEventListener("click", (e) => { const t = e.target as HTMLElement; if (t.matches("dialog, .reader-close")) $<HTMLDialogElement>("dialog.reader").close(); });
 
   function board() { const el = document.querySelector("[data-board]"); if (el && sv.scores.length) el.innerHTML = scoreRows(); }
@@ -208,6 +211,7 @@ export function boot(cab: HTMLElement) {
   }
   const inMenu = () => screen !== "play" && !$<HTMLDialogElement>("dialog.reader").open;
   addEventListener("keydown", (e) => {
+    if (scrollY > innerHeight / 2) return; // out in the voyage, the keys belong to the page
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (screen === "play") { if (e.code === "Escape" || e.code === "KeyP") { e.preventDefault(); pause(); } return; }
     if (!inMenu()) return;
@@ -220,7 +224,7 @@ export function boot(cab: HTMLElement) {
     if (e.code === "ArrowDown") { e.preventDefault(); touched = true; move(1); }
     else if (e.code === "ArrowUp") { e.preventDefault(); touched = true; move(-1); }
     else if (e.code === "Enter" && !here) { e.preventDefault(); touched = true; $("button", ui)?.click(); }
-  });
+  }, { signal });
   ctl.onPad = (b) => {
     if (screen === "play") { if (b === "start") pause(); return; }
     const d = $<HTMLDialogElement>("dialog.reader");
@@ -230,8 +234,8 @@ export function boot(cab: HTMLElement) {
     else if (b === "ok" || b === "start") { const e = document.activeElement as HTMLElement; (ui.contains(e) ? e : $("button", ui))?.click(); }
     else if (screen === "pause") act("resume"); else if (screen === "options") act("back"); else if (screen !== "title" && !world) act("title");
   };
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { pause(); synth.suspend(); } else synth.resume(); });
-  addEventListener("blur", pause);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { pause(); synth.suspend(); } else if (seen) synth.resume(); }, { signal });
+  addEventListener("blur", pause, { signal });
 
   // ---------------------------------------------------------------- loop
 
@@ -275,13 +279,15 @@ export function boot(cab: HTMLElement) {
   }
   let demoEnd = 0;
 
-  let last = performance.now(), acc = 0, seen = true;
-  new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (!seen) pause(); }).observe(tube);
+  let last = performance.now(), acc = 0, seen = true, drawn = true;
+  const watch = new IntersectionObserver((e) => { drawn = e[0].isIntersecting; seen = drawn && e[0].boundingClientRect.height > innerHeight * 0.4; if (seen) synth.resume(); else { pause(); synth.suspend(); } }, { threshold: [0, 0.01, 0.25, 0.5, 0.75, 1] });
+  watch.observe(tube);
 
   function frame(now: number) {
+    if (signal.aborted) return;
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (!seen || document.hidden) return;
+    if (!drawn || document.hidden) return;
     ctl.frame();
     const live = world && screen !== "title", w = live ? world! : demo;
     const frozen = screen === "pause" || (screen === "options" && back === "pause");
@@ -306,9 +312,10 @@ export function boot(cab: HTMLElement) {
 
   synth.play("title");
   const first = () => { synth.unlock(); removeEventListener("pointerdown", first); removeEventListener("keydown", first); };
-  addEventListener("pointerdown", first); addEventListener("keydown", first);
+  addEventListener("pointerdown", first, { signal }); addEventListener("keydown", first, { signal });
   const want = Number(query.get("sector"));
   if (want >= 1 && want <= 5) { mode = { seed: "", daily: false, practice: true, sector: want }; show("difficulty"); } else show("title");
   requestAnimationFrame(frame);
   if (import.meta.env.DEV) Object.assign(window, { hotfix: { synth, get world() { return world; }, view, show, act, set robot(v: boolean) { robot = v; } } });
+  return () => { stop.abort(); watch.disconnect(); synth.close(); gfx.close(); document.documentElement.classList.remove("playing"); };
 }

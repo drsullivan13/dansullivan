@@ -1,15 +1,16 @@
 ---
+import Voyage from "../../components/Voyage.astro";
 import Base from "../../layouts/Base.astro";
-import { recipes, sectorFor } from "../../lib/content";
-const all = await recipes();
+import { landmarks } from "../../lib/content";
+const stops = (await landmarks()).filter((s) => s.kind === "recipe");
 ---
 <Base title="Recipes" description="What Dan Sullivan cooks." stock="s4">
   <main id="main">
-    <header class="hero plain"><h1>Recipes</h1><p>Weeknight cooking.</p></header>
-    <div class="menu-cards">{all.map((r) => { const s = sectorFor(`/recipes/${r.id}`); return (
-      <a href={`/recipes/${r.id}`}>
-        {s ? <img src={`/sprites/boss${s.id}.png`} width="232" height="232" alt="" /> : <span class="emoji">{r.data.emoji}</span>}
-        <div><h2>{r.data.title}</h2><p>{r.data.description}</p><p class="meta">{r.data.totalTime && <span>{r.data.totalTime}</span>}<span>{r.data.ingredients.length} ingredients</span></p></div>
-      </a>); })}</div>
+    <header class="hero window tall index">
+      <div class="hero-text"><h1>Recipes</h1><p>Weeknight cooking. The pot is live.</p>
+        <ul class="manifest">{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
+      </div>
+    </header>
+    <Voyage stops={stops} />
   </main>
 </Base>

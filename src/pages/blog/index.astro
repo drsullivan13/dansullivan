@@ -1,11 +1,16 @@
 ---
+import Voyage from "../../components/Voyage.astro";
 import Base from "../../layouts/Base.astro";
-import { day, posts } from "../../lib/content";
-const all = await posts();
+import { landmarks } from "../../lib/content";
+const stops = (await landmarks()).filter((s) => s.kind === "post");
 ---
 <Base title="Writing" description="Essays on interfaces and performance by Dan Sullivan." stock="blue">
   <main id="main">
-    <header class="hero plain"><h1>Writing</h1></header>
-    <ul class="posts">{all.map((p) => <li><a href={`/blog/${p.id}`}><h2>{p.data.title}</h2><p>{p.data.subtitle}</p><p class="meta"><time datetime={p.data.date.toISOString()}>{day(p.data.date)}</time>{p.data.readTime && <span>{p.data.readTime}</span>}</p></a></li>)}</ul>
+    <header class="hero window tall index">
+      <div class="hero-text"><h1>Writing</h1><p>Essays about interfaces. Each one comes with something to play with.</p>
+        <ul class="manifest">{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
+      </div>
+    </header>
+    <Voyage stops={stops} />
   </main>
 </Base>

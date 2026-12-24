@@ -27,6 +27,8 @@ const blog = defineCollection({
     date: z.coerce.date(),
     readTime: z.string().default(""),
     tags: z.array(z.string()).default([]),
+    /** A playable demo of the essay's idea, from src/components/Toy.astro. */
+    toy: z.enum(["button", "frames", "depth"]).optional(),
   }),
 });
 
@@ -40,8 +42,22 @@ const recipes = defineCollection({
     totalTime: z.string().default(""),
     tags: z.array(z.string()).default([]),
     emoji: z.string().default(""),
+    /** Where it sits on the timeline. */
+    date: z.coerce.date().optional(),
     ingredients: z.array(z.string()).default([]),
   }),
 });
 
-export const collections = { projects, blog, recipes };
+/** Moments with no page of their own: a move, a job, a launch. Each becomes a stop on the voyage. */
+const journey = defineCollection({
+  loader: md("journey"),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    world: z.enum(["arcade", "ocean", "eye", "paper", "pasta", "words", "star", "moon", "city"]).default("moon"),
+    link: z.string().optional(),
+    linkLabel: z.string().default("Have a look"),
+  }),
+});
+
+export const collections = { projects, blog, recipes, journey };
