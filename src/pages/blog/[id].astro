@@ -1,0 +1,15 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { day, posts } from "../../lib/content";
+export async function getStaticPaths() { const all = await posts(); return all.map((p, i) => ({ params: { id: p.id }, props: { p, next: all[i + 1] ?? all[0] } })); }
+const { p, next } = Astro.props, { Content } = await render(p);
+---
+<Base title={p.data.title} description={p.data.subtitle} stock="blue">
+  <main id="main">
+    <header class="hero"><div class="hero-text"><h1>{p.data.title}</h1><p>{p.data.subtitle}</p><p class="meta"><time datetime={p.data.date.toISOString()}>{day(p.data.date)}</time>{p.data.readTime && <span>{p.data.readTime}</span>}</p></div></header>
+    <div class="progress" aria-hidden="true"><img src="/sprites/ship.png" width="40" height="40" alt="" /></div>
+    <article class="prose solo"><Content /></article>
+    {next.id !== p.id && <a class="next" href={`/blog/${next.id}`}><span>Read next</span><b>{next.data.title}</b></a>}
+  </main>
+</Base>

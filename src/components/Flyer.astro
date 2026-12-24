@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { sectorFor } from "../lib/content";
+interface Props { project: CollectionEntry<"projects">; level?: 2 | 3 }
+const { project: p, level = 2 } = Astro.props;
+const s = sectorFor(`/projects/${p.id}`), H = `h${level}` as "h2";
+---
+<a class="flyer" href={`/projects/${p.id}`} data-stock={s ? `s${s.id}` : "blue"}>
+  <div class="flyer-art">{s && <img src={`/sprites/boss${s.id}.png`} width="348" height="348" alt="" loading="lazy" />}</div>
+  <div class="flyer-text">
+    <H>{p.data.title}</H>
+    <p>{p.data.description}</p>
+    <p class="flyer-meta">{[p.data.architecture, p.data.timeframe].filter(Boolean).join(", ")}</p>
+  </div>
+</a>

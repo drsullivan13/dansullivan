@@ -1,0 +1,12 @@
+---
+import Flyer from "../../components/Flyer.astro";
+import Base from "../../layouts/Base.astro";
+import { projects } from "../../lib/content";
+const all = await projects();
+---
+<Base title="Projects" description="Things Dan Sullivan has built." stock="ink">
+  <main id="main">
+    <header class="hero plain"><h1>Projects</h1><p>Each one guards a sector in the game. Read about it, or go and shoot at it.</p></header>
+    <div class="flyers">{all.map((p) => <Flyer project={p} />)}</div>
+  </main>
+</Base>
