@@ -11,7 +11,7 @@ technologies:
   - Claude Sonnet 4.5
   - Node.js
 role: Full Stack Development
-timeframe: Q1 2025
+timeframe: January 2026
 architecture: Event-Driven RAG Pipeline
 preview: /content/media/portfolio-intelligence-agent-flow.png
 demoUrl: https://portfolio-intelligence-agent.vercel.app/dashboard
