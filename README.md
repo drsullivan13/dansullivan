@@ -33,13 +33,17 @@ Needs [Bun](https://bun.sh).
 
 ```bash
 bun install
-bun run dev      # http://localhost:5000
+bun run dev      # http://localhost:4321
 bun run test     # flies every sector on every difficulty, headless
 bun run check    # types
-bun run build && bun run start
+bun run build && bun run preview
 ```
 
-Set `SITE_URL` when building if the site moves. It is used for canonical links, RSS, the sitemap and the social card.
+## Deploy
+
+The site is static and runs on Vercel, set up by `vercel.json`. Import the repo there once and every push to `main` goes live, with a preview for each pull request.
+
+Canonical links, RSS, the sitemap and the social card use the project's production domain. Set `SITE_URL` to override it.
 
 ## Add content
 
@@ -69,6 +73,5 @@ Frontmatter is checked at build time against `src/content.config.ts`. To make a 
 | `src/cosmos` | The universe: planets, stars, tape effects and the camera, in one shader-driven canvas. |
 | `src/voyage` | The flight, page transitions, your ship and everything playable. |
 | `src/pages` | The Astro site. Fully static. |
-| `scripts/serve.ts` | Small production server for the build. |
 
 MIT licensed.

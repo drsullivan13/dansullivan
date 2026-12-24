@@ -5,9 +5,9 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "dev": "bun --bun astro dev --host 0.0.0.0 --port 5000",
+    "dev": "bun --bun astro dev",
     "build": "bun --bun astro build",
-    "start": "bun scripts/serve.ts",
+    "preview": "bun --bun astro preview",
     "check": "astro check",
     "test": "bun test tests"
   },
