@@ -33,4 +33,4 @@ Sector to page mapping is `SECTORS` in `src/game/sim/data.ts`. Pages without a s
 
 ## Deploying
 
-Replit runs `bun run build` then `bun run start` on port 5000 (see `.replit`). Output goes to `dist/public`.
+Vercel builds `main` as set up in `vercel.json`: Bun installs (pinned, because the lockfile needs 1.4), Node runs `astro build`, and `dist` is served as static files. The site URL comes from `VERCEL_PROJECT_PRODUCTION_URL`, or `SITE_URL` if set.
