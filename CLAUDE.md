@@ -9,7 +9,7 @@ The front page is Hotfix, a from-scratch WebGL2 shoot-'em-up. README.md has the 
 - Anything rollback should undo goes in `State` (`sim/types.ts`) as plain data, and `clone()` in `world.ts` must copy it. Anything it should not undo (cells spent, the echo) lives on `World`.
 - The sim talks to the outside only through `events`. Sound and particles react to those in `app.ts` and `gfx/view.ts`.
 - `gfx/view.ts` is cosmetic only and may use `Math.random`.
-- After changing enemies, bosses or numbers, run `bun run test`: the robot pilot must be able to clear every sector on every difficulty.
+- After changing enemies, bosses or numbers, run `bun run test`: the robot pilot, with its shields kept topped up, must clear every sector on every difficulty in under four minutes.
 
 ## Content
 
