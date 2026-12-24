@@ -1,7 +1,7 @@
 ---
 import Voyage from "../components/Voyage.astro";
 import Base from "../layouts/Base.astro";
-import { landmarks, LINKS } from "../lib/content";
+import { journey, LINKS } from "../lib/content";
 const links = LINKS.filter((l) => !l.href.includes("#"));
 ---
 <Base title="Dan Sullivan, software engineer" description="Dan Sullivan's projects, writing and recipes, guarded by a space shooter." stock="ink" home>
@@ -39,5 +39,5 @@ const links = LINKS.filter((l) => !l.href.includes("#"));
   </div>
   <dialog class="reader" aria-label="Page preview"><div class="reader-bar"><a class="reader-open" href="/">Open the full page</a><button class="reader-close" type="button">Back to the game</button></div><div class="reader-body"></div></dialog>
 
-  <main id="main"><Voyage stops={await landmarks()} /></main>
+  <main id="main"><Voyage stops={await journey()} /></main>
 </Base>

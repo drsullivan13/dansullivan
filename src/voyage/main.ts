@@ -41,8 +41,9 @@ function launch() {
 function destination(path: string, stops: Stop[], aspect: number): Pose {
   const p = tidy(path), i = stops.findIndex((s) => s.href === p && s.kind !== "moment");
   if (i >= 0) return pose(stops, i, aspect, "page");
-  const kind = { "/projects": "project", "/blog": "post", "/recipes": "recipe" }[p], j = Math.max(0, stops.findIndex((s) => s.kind === kind)), a = pose(stops, j, aspect);
-  return p === "/" || kind ? { x: 0, y: 0, z: a.z + 66, roll: 0 } : { x: 260, y: 40, z: -120, roll: 0.5 };
+  const kind = { "/projects": "project", "/blog": "post", "/recipes": "recipe" }[p], j = Math.max(0, stops.findIndex((s) => s.kind === kind)), a = pose(stops, 0, aspect);
+  if (kind) return pose(stops, j, aspect, "page");
+  return p === "/" ? { x: 0, y: 0, z: a.z + 66, roll: 0 } : { x: 260, y: 40, z: -120, roll: 0.5 };
 }
 
 /** Detail pages park beside their planet, then coast to the next one as the page runs out. */

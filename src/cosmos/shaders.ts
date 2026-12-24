@@ -68,7 +68,7 @@ in vec2 p; uniform vec4 rect; void main() { gl_Position = vec4(mix(rect.xy, rect
  * drawn with the same inks as the game.
  */
 export const WORLD_FS = `${HEAD}
-uniform vec2 res; uniform float f, roll, t, r, seed, open, fog; uniform vec3 c, look; uniform int kind, ring;
+uniform vec2 res; uniform float f, roll, t, r, seed, open, fog; uniform vec3 c, look; uniform int kind, ring; uniform ivec3 sauce;
 uniform vec3 pal[50];
 out vec4 o;
 ${COMMON}
@@ -117,10 +117,10 @@ void surface(vec3 n, vec3 s) {
     if (on > 0.5 && ((d < 0.3 && d > 0.22) || max(abs(q.x) * 0.6, abs(q.y)) < 0.05 && d < 0.2)) { R = MAROON; T = 0.62; }
     if (abs(fract(ll.x * 1.2) - 0.5) < 0.012) T -= 0.2;
   } else if (kind == 4) { // Bolognese: tomato sauce, noodles, a checked tablecloth at the poles
-    float h = fbm(s * 3.0 + seed); R = FIRE; T = 0.2 + h * 0.75; if (h > 0.6) { R = MAROON; T = 0.6; }
+    float h = fbm(s * 3.0 + seed); R = sauce.x; T = 0.2 + h * 0.75; if (h > 0.6) { R = sauce.y; T = 0.6; }
     float sw = fbm(s * 1.7 + 4.0), ln = abs(sin((sw * 9.0 + s.y * 2.0 + s.x) * 5.0));
-    if (sw > 0.42 && ln < 0.62) { R = PASTA; T = 0.95 - ln * 0.8; }
-    if (abs(ll.y) > 1.02) { float k = mod(floor(ll.x * 2.546) + floor(abs(ll.y) * 8.0), 2.0); R = k > 0.5 ? CREAM : MAROON; T = 0.72; }
+    if (sw > 0.42 && ln < 0.62) { R = sauce.z; T = 0.95 - ln * 0.8; }
+    if (abs(ll.y) > 1.02) { float k = mod(floor(ll.x * 2.546) + floor(abs(ll.y) * 8.0), 2.0); R = k > 0.5 ? CREAM : sauce.y; T = 0.72; }
   } else if (kind == 5) { // Writing: a world made of sentences
     float h = fbm(s * 2.2 + seed); words(ll, 7.0, CREAM, h > 0.55 ? (seed > 2.0 ? TEAL : seed > 1.0 ? PURPLE : MAROON) : BLUE, 0.3 + h * 0.5);
   } else if (kind == 6) { // The origin star
@@ -159,7 +159,7 @@ void main() {
     o = vec4(col, 1.0);
   } else if (b > 0.0) {
     float hw = kind == 6 ? 0.85 : 0.17, h = 1.0 - (limb - 1.0) / hw;
-    int g = kind == 1 ? TEAL : kind == 2 ? PURPLE : kind == 3 ? CREAM : kind == 4 || kind == 6 ? FIRE : kind == 7 ? STEEL : BLUE;
+    int g = kind == 1 ? TEAL : kind == 2 ? PURPLE : kind == 3 ? CREAM : kind == 4 ? sauce.x : kind == 6 ? FIRE : kind == 7 ? STEEL : BLUE;
     if (h > 0.0 && h * h * (kind == 6 ? 0.9 + 0.2 * noise(vec3(normalize(rd * b - c).xy * 5.0, t * 0.4)) : 0.75) > d) o = vec4(pal[g * 5 + (h > 0.6 ? 2 : 1)], 1.0) * 0.8;
   }
   if (ring > 0) {

@@ -8,7 +8,7 @@ const stops = (await landmarks()).filter((s) => s.kind === "post");
   <main id="main">
     <header class="hero window tall index">
       <div class="hero-text"><h1>Writing</h1><p>Essays about interfaces. Each one comes with something to play with.</p>
-        <ul class="manifest">{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
+        <ul class:list={["manifest", { long: stops.length > 8 }]}>{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
       </div>
     </header>
     <Voyage stops={stops} />

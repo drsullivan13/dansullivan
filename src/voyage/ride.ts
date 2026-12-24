@@ -38,7 +38,7 @@ export function ride(root: HTMLElement, stage: Stage, signal: AbortSignal) {
   };
   /** Hover at each stop, then make the jump between them quickly. */
   const dwell = (r: number) => { const i = Math.floor(r), f = r - i; return i + ease(i < 0 ? f / 0.8 : (f - 0.2) / 0.6); };
-  const shot = (i: number): Pose => { if (i >= 0) return pose(stops, at[i], cosmos.aspect); const p = pose(stops, at[0], cosmos.aspect); return { x: 0, y: 0, z: p.z + 66, roll: 0 }; };
+  const shot = (i: number): Pose => { if (i >= 0) return pose(stops, at[i], cosmos.aspect); if (!cab) return pose(stops, at[0], cosmos.aspect, "page"); const p = pose(stops, at[0], cosmos.aspect); return { x: 0, y: 0, z: p.z + 66, roll: 0 }; };
   const scrollFor = (i: number) => mids[i] - innerHeight / 2;
   measure(); raw = locate();
   new ResizeObserver(measure).observe(document.body); addEventListener("resize", measure, { signal });
@@ -48,8 +48,9 @@ export function ride(root: HTMLElement, stage: Stage, signal: AbortSignal) {
 
   every(() => {
     raw = locate();
-    const u = dwell(raw), i = Math.floor(Math.min(u, n - 1)), k = clamp(u - i), a = i < 0 ? today : stops[at[i]].date, b = i + 1 < n ? stops[at[i + 1]].date : undefined;
-    dial.textContent = i < 0 && k < 0.02 ? "NOW" : a === undefined ? "TAPE START" : b === undefined ? (k > 0.5 ? "TAPE START" : stamp(a)) : stamp(a + (b - a) * k);
+    const u = dwell(raw), i = Math.floor(Math.min(u, n - 1)), k = clamp(u - i), a = i < 0 ? today : stops[at[i]].date, b = stops[at[Math.min(n - 1, i + 1)]].date;
+    const stop = stops[at[Math.min(n - 1, k > 0.5 ? i + 1 : Math.max(0, i))]], blank = stop.kind === "origin" ? "TAPE START" : "TIMELESS";
+    dial.textContent = i < 0 && k < 0.02 ? "NOW" : a !== undefined && b !== undefined ? stamp(a + (b - a) * k) : stop.date === undefined ? blank : stamp(stop.date);
     head.style.left = `${clamp(u / Math.max(1, n - 1)) * 100}%`;
     const v = cosmos.speed; cue.textContent = still || Math.abs(v) < 14 ? (auto ? "PLAY" : "") : v < 0 ? "<< REWIND" : ">> FAST FORWARD";
     cards.forEach((c, j) => { const d = raw - j, o = clamp((0.46 - Math.abs(d)) / 0.2); c.style.setProperty("--k", o.toFixed(3)); c.style.setProperty("--d", d.toFixed(3)); c.classList.toggle("off", o < 0.05); });

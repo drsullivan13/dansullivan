@@ -11,6 +11,8 @@ export interface Stop {
   /** Milliseconds. The origin has none: it is before the tape starts. */
   date?: number;
   world: World;
+  /** Which sauce, for food planets. */
+  flavour?: number;
   /** Sector id, when one of the game's bosses guards this page. */
   boss?: number;
 }

@@ -11,6 +11,8 @@ const MOOD: Record<World, [string, string]> = {
   words: ["#24407c", "#3b68b0"], star: ["#8c2038", "#f0561d"], moon: ["#2c2f42", "#24407c"], city: ["#432068", "#3b68b0"],
 };
 const RING: Partial<Record<World, number>> = { pasta: 1, paper: 2, arcade: 3 };
+/** Sauce, chunks and swirl, as palette ramps, for each flavour of food planet. */
+const SAUCE: [RampName, RampName, RampName][] = [["fire", "maroon", "pasta"], ["green", "teal", "cream"], ["maroon", "purple", "cream"], ["pasta", "gold", "cream"], ["gold", "fire", "green"], ["maroon", "fire", "gold"]];
 const STARS = 1100;
 const BUGS = ["mite1_0", "moth2_0", "wasp3_0", "beetle5_0", "mite4_0", "moth4_0", "wasp4_0", "beetle4_0", "roach0"];
 
@@ -72,7 +74,7 @@ export class Cosmos {
     this.progs = {
       space: this.prog(FULL_VS, SPACE_FS, "res cam moodA moodB roll warp"),
       star: this.prog(STAR_VS, STAR_FS, "res cam f roll streak"),
-      world: this.prog(WORLD_VS, WORLD_FS, "rect res f roll t r seed open fog c look kind ring pal"),
+      world: this.prog(WORLD_VS, WORLD_FS, "rect res f roll t r seed open fog c look kind ring sauce pal"),
       sprite: this.prog(SPRITE_VS, SPRITE_FS, "res at size rot tex dim"),
       tape: this.prog(FULL_VS, TAPE_FS, "tex res tape t"),
     };
@@ -192,7 +194,7 @@ export class Cosmos {
   }
 
   private world(s: Stop, i: number, c: Vec, cam: Pose, common: (p: Prog) => void) {
-    const gl = this.gl, p = this.progs.world, r = radius(s), z = cam.z - c.z, ring = RING[s.world] ?? 0, reach = r * (ring ? 2.2 : s.world === "star" ? 1.9 : 1.25);
+    const gl = this.gl, p = this.progs.world, r = radius(s), z = cam.z - c.z, ring = s.flavour ? 0 : RING[s.world] ?? 0, reach = r * (ring ? 2.2 : s.world === "star" ? 1.9 : 1.25);
     let x0 = -1, y0 = -1, x1 = 1, y1 = 1;
     if (z > reach * 1.4) {
       const q = this.project(c, cam)!, e = (reach / (z - reach)) * FOV * 1.05;
@@ -201,7 +203,7 @@ export class Cosmos {
     }
     common(p);
     gl.uniform4f(p.u.rect, x0, y0, x1, y1); gl.uniform3f(p.u.c, c.x - cam.x, c.y - cam.y, -z); gl.uniform1f(p.u.r, r); gl.uniform1f(p.u.fog, Math.max(0, Math.min(0.72, (z - (this.aspect > 1.05 ? 62 : 118)) / 90))); gl.uniform1f(p.u.t, this.calm ? 3 : this.t);
-    gl.uniform1f(p.u.seed, (i * 1.37) % 3); gl.uniform1i(p.u.kind, WORLDS.indexOf(s.world)); gl.uniform1i(p.u.ring, ring); gl.uniform3fv(p.u.pal, this.pal);
+    gl.uniform1f(p.u.seed, (i * 1.37) % 3); gl.uniform1i(p.u.kind, WORLDS.indexOf(s.world)); gl.uniform1i(p.u.ring, ring); const [a, b, d] = SAUCE[s.flavour ?? 0].map((n) => RAMP_ORDER.indexOf(n)); gl.uniform3i(p.u.sauce, a, b, d); gl.uniform3fv(p.u.pal, this.pal);
     if (s.world === "eye") {
       const q = this.project(c, cam), lx = (this.eye.x - (q?.x ?? 0)) * this.aspect, ly = this.eye.y - (q?.y ?? 0), l = Math.hypot(lx, ly, 1.1);
       gl.uniform3f(p.u.look, lx / l, ly / l, 1.1 / l); gl.uniform1f(p.u.open, 0.08 + 0.7 * this.lid);

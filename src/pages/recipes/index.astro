@@ -7,8 +7,8 @@ const stops = (await landmarks()).filter((s) => s.kind === "recipe");
 <Base title="Recipes" description="What Dan Sullivan cooks." stock="s4">
   <main id="main">
     <header class="hero window tall index">
-      <div class="hero-text"><h1>Recipes</h1><p>Weeknight cooking. The pot is live.</p>
-        <ul class="manifest">{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
+      <div class="hero-text"><h1>Recipes</h1><p>What I cook, including the family cookbook. Tick off ingredients as you go and they jump in the pot.</p>
+        <ul class:list={["manifest", { long: stops.length > 8 }]}>{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
       </div>
     </header>
     <Voyage stops={stops} />

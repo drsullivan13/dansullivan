@@ -7,7 +7,7 @@ const next = all.slice(i + 1).find((s) => s.kind !== "moment") ?? pages[0], back
 <section class:list={["onward", "window", next.kind]} data-next={next.id}>
   <div class="onward-frame">
     <a href={next.href}>
-      <span>{back ? "End of the tape. Fast forward to" : "Keep rewinding. Next stop"}</span>
+      <span>{back ? "End of the tape. Fast forward to" : next.date || next.kind === "origin" ? "Keep rewinding. Next stop" : "Next recipe"}</span>
       <b>{next.title}</b>
       <em>{next.label}</em>
     </a>

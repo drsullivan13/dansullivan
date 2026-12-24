@@ -9,7 +9,7 @@ interface Props { title: string; description: string; stock?: string; home?: boo
 const { title, description, stock = "blue", home = false, image = "/og.png", stop } = Astro.props;
 const full = home ? title : `${title} | Dan Sullivan`;
 const here = Astro.url.pathname;
-const universe = JSON.stringify((await landmarks()).map(({ id, kind, href, title, date, world, boss }) => ({ id, kind, href, title, date, world, boss }))).replace(/</g, "\\u003c");
+const universe = JSON.stringify((await landmarks()).map(({ id, kind, href, title, date, world, boss, flavour }) => ({ id, kind, href, title, date, world, boss, flavour }))).replace(/</g, "\\u003c");
 ---
 <!doctype html>
 <html lang="en">

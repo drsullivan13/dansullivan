@@ -8,7 +8,7 @@ const stops = (await landmarks()).filter((s) => s.kind === "project");
   <main id="main">
     <header class="hero window tall index">
       <div class="hero-text"><h1>Projects</h1><p>Things I built, newest first. Scroll to fly past them, or pick one and go straight there.</p>
-        <ul class="manifest">{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
+        <ul class:list={["manifest", { long: stops.length > 8 }]}>{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
       </div>
     </header>
     <Voyage stops={stops} />
