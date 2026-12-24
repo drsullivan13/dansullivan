@@ -3,6 +3,7 @@ title: The Future of Interfaces is Spatial
 subtitle: Why we must move beyond the flat page and embrace depth, motion, and physics in web design.
 date: 2024-10-24
 readTime: 5 min
+toy: depth
 tags:
   - Design
   - WebGL

@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import Guard from "../../components/Guard.astro";
+import Onward from "../../components/Onward.astro";
+import Base from "../../layouts/Base.astro";
+import { image, projects, sectorFor } from "../../lib/content";
+export async function getStaticPaths() { return (await projects()).map((p) => ({ params: { id: p.id }, props: { p } })); }
+const { p } = Astro.props, d = p.data, { Content } = await render(p);
+const s = sectorFor(`/projects/${p.id}`), shot = image(d.preview);
+const facts = [["Role", d.role], ["When", d.timeframe], ["Shape", d.architecture]].filter(([, v]) => v);
+const video = d.demoUrl && /youtu/.test(d.demoUrl);
+---
+<Base title={d.title} description={d.description} stock={s ? `s${s.id}` : "blue"} stop={p.id}>
+  <main id="main">
+    <header class="hero window tall">
+      <div class="hero-text">
+        <h1>{d.title}</h1>
+        <p>{d.description}</p>
+        <div class="actions">
+          {d.projectLink && <a class="button" href={d.projectLink}>{/github\.com/.test(d.projectLink) ? "View the code" : "Visit the site"}</a>}
+          {d.demoUrl && <a class="button ghost" href={d.demoUrl}>{video ? "Watch the demo" : "Open the demo"}</a>}
+        </div>
+      </div>
+      {s && <Guard sector={s} />}
+    </header>
+    {d.technologies.length > 0 && <section class="cargo window" data-solid><h2>Built with</h2><ul>{d.technologies.map((t) => <li>{t}</li>)}</ul></section>}
+    <div class="paper"><div class="sheet">
+      <aside>
+        <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </aside>
+      <article class="prose">
+        {shot ? <Image class="shot" src={shot} alt={`Screenshot of ${d.title}`} widths={[480, 800, 1200]} sizes="(max-width: 800px) 100vw, 760px" />
+          : d.preview && (/\.(mp4|webm)$/.test(d.preview) ? <video class="shot" src={d.preview} autoplay muted loop playsinline /> : <img class="shot" src={d.preview} alt={`Preview of ${d.title}`} />)}
+        <Content />
+      </article>
+    </div></div>
+    <Onward from={p.id} />
+  </main>
+</Base>

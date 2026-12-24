@@ -1,0 +1,24 @@
+---
+import { render } from "astro:content";
+import Guard from "../../components/Guard.astro";
+import Onward from "../../components/Onward.astro";
+import Base from "../../layouts/Base.astro";
+import { recipes, sectorFor } from "../../lib/content";
+export async function getStaticPaths() { return (await recipes()).map((r) => ({ params: { id: r.id }, props: { r } })); }
+const { r } = Astro.props, d = r.data, { Content } = await render(r), s = sectorFor(`/recipes/${r.id}`);
+const times = [["Prep", d.prepTime], ["Cook", d.cookTime], ["Total", d.totalTime]].filter(([, v]) => v);
+---
+<Base title={d.title} description={d.description} stock="s4" stop={r.id}>
+  <main id="main">
+    <header class="hero window tall">
+      <div class="hero-text"><h1>{d.title}</h1><p>{d.description}</p>
+        <dl class="times">{times.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      {s && <Guard sector={s} />}
+    </header>
+    <div class="paper"><div class="sheet">
+      <aside><div class="pot"><canvas width="96" height="96" aria-hidden="true"></canvas><p class="pot-note" aria-live="polite"></p></div><h2 class="small">Ingredients</h2><ul class="shopping">{d.ingredients.map((i) => <li><label><input type="checkbox" /><span>{i}</span></label></li>)}</ul></aside>
+      <article class="prose method"><Content /></article>
+    </div></div>
+    <Onward from={r.id} />
+  </main>
+</Base>

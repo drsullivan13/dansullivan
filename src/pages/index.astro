@@ -1,0 +1,43 @@
+---
+import Voyage from "../components/Voyage.astro";
+import Base from "../layouts/Base.astro";
+import { journey, LINKS } from "../lib/content";
+const links = LINKS.filter((l) => !l.href.includes("#"));
+---
+<Base title="Dan Sullivan, software engineer" description="Dan Sullivan's projects, writing and recipes, guarded by a space shooter." stock="ink" home>
+  <div class="launch window">
+  <section class="cab" data-screen="title" aria-label="Hotfix, the game">
+    <div class="side left">
+      <div class="who">
+        <p class="name">Dan Sullivan</p>
+        <p>Software engineer. I like learning new technologies and building things, dinner included.</p>
+        <a class="rewind" href="#journey"><b>&lt;&lt;</b> Rewind my journey</a>
+        <nav aria-label="Main">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
+      </div>
+    </div>
+    <div class="tube">
+      <canvas aria-label="Game screen" role="img"></canvas>
+      <div class="screen"><noscript><div class="panel"><p>The game needs JavaScript. The rest of the site doesn't.</p></div></noscript></div>
+      <button class="pause" type="button" aria-label="Pause">II</button>
+    </div>
+    <div class="side right">
+      <div class="card">
+        <h2>How to play</h2>
+        <dl>
+          <div><dt><kbd>Arrows</kbd> <kbd>WASD</kbd></dt><dd>Fly</dd></div>
+          <div><dt><kbd>Space</kbd> <kbd>Z</kbd></dt><dd>Fire</dd></div>
+          <div><dt><kbd>Shift</kbd></dt><dd>Focus: slow down, see your hitbox</dd></div>
+          <div><dt><kbd>X</kbd></dt><dd>Roll back 2.5 seconds</dd></div>
+        </dl>
+        <p>Got hit? Roll back before it lands. The timeline you erased flies beside you and keeps shooting.</p>
+        <p>Skim past bullets to charge the tape. Gamepads work too.</p>
+      </div>
+      <div class="card board"><h2>High scores</h2><div data-board><p>Nobody yet.</p></div></div>
+    </div>
+    <div class="touch" hidden><p>Drag anywhere to fly</p><button type="button"><span>Roll back</span></button></div>
+  </section>
+  </div>
+  <dialog class="reader" aria-label="Page preview"><div class="reader-bar"><a class="reader-open" href="/">Open the full page</a><button class="reader-close" type="button">Back to the game</button></div><div class="reader-body"></div></dialog>
+
+  <main id="main"><Voyage stops={await journey()} /></main>
+</Base>

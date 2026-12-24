@@ -3,6 +3,7 @@ title: The Death of the Button
 subtitle: How gesture-based interfaces will replace traditional UI controls.
 date: 2024-08-03
 readTime: 6 min
+toy: button
 tags:
   - Interaction Design
   - Spatial Computing

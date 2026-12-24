@@ -1,0 +1,61 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/jersey-10/latin.css";
+import "../styles/site.css";
+import { ClientRouter } from "astro:transitions";
+import { landmarks, LINKS } from "../lib/content";
+
+interface Props { title: string; description: string; stock?: string; home?: boolean; image?: string; /** The timeline stop this page belongs to. */ stop?: string }
+const { title, description, stock = "blue", home = false, image = "/og.png", stop } = Astro.props;
+const full = home ? title : `${title} | Dan Sullivan`;
+const here = Astro.url.pathname;
+const universe = JSON.stringify((await landmarks()).map(({ id, kind, href, title, date, world, boss, flavour }) => ({ id, kind, href, title, date, world, boss, flavour }))).replace(/</g, "\\u003c");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0d0a16" />
+    <link rel="canonical" href={new URL(here, Astro.site)} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Dan Sullivan" href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body data-stock={stock} data-stop={stop} class:list={{ home }}>
+    <canvas class="space" aria-hidden="true" transition:persist="space"></canvas>
+    <canvas class="hangar" aria-hidden="true" transition:persist="hangar"></canvas>
+    <script type="application/json" id="universe" is:inline set:html={universe} />
+    <a class="skip" href="#main">Skip to content</a>
+    {!home && (
+      <header class="bar window">
+        <a class="mark" href="/" aria-label="Dan Sullivan, home"><img src="/sprites/ship.png" width="40" height="40" alt="" /><span>Dan Sullivan</span></a>
+        <nav aria-label="Main">
+          {LINKS.map((l) => <a href={l.href} aria-current={here.startsWith(l.href) ? "page" : undefined}>{l.label}</a>)}
+          <a class="play" href="/">Play</a>
+        </nav>
+        <button class="sound" type="button" data-sound hidden>Sound off</button>
+      </header>
+    )}
+    <slot />
+    <footer class="foot window">
+      <p>Dan Sullivan</p>
+      <p class="tallyho" data-bugs></p>
+      <nav aria-label="Elsewhere">
+        <a href="https://github.com/drsullivan13" rel="me">GitHub</a>
+        <a href="https://www.linkedin.com/in/danielsullivan2025/" rel="me">LinkedIn</a>
+        <a href="https://twitter.com/dansullivan_" rel="me">X</a>
+        <a href="/rss.xml">RSS</a>
+      </nav>
+    </footer>
+    <script>import "../voyage/main";</script>
+  </body>
+</html>

@@ -1,200 +1,74 @@
-# Portfolio Arcade
+# dansullivan
 
-> An interactive space shooter portfolio where navigation meets nostalgia. Pilot a ship, destroy neon targets, and explore projects through gameplay.
+My personal site: a small universe you fly through, guarded by **Hotfix**, a pixel shoot-'em-up that runs on the front page.
 
-[![Live Demo](https://img.shields.io/badge/demo-live-00ffff?style=for-the-badge)](https://portfolio-arcade.replit.app)
-[![TypeScript](https://img.shields.io/badge/TypeScript-98.8%25-3178c6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![MIT License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+![Hotfix title screen](docs/title.png)
 
-## About This Project
+## The voyage
 
-Portfolio Arcade reimagines the traditional portfolio website as an **interactive experience**. Instead of clicking through menus, visitors pilot a spacecraft through a neon-lit void, shooting targets to access different sections (Projects, Blog, Recipes, About).
+Scroll down and the arcade cabinet falls away into space. Every project, post and recipe is a planet, and distance is time: keep scrolling and you rewind through what I've been up to, back to where it starts.
 
-This project represents a core belief: **interfaces should be experiences, not obstacles**. Performance is not a feature—it's a prerequisite. Every frame at 60fps. Every interaction instant.
+![Planets on the timeline](docs/voyage.jpg)
 
-### Why Build This?
+- **Fly it** by scrolling, dragging the tape, or pressing *Play the tape*. Following a link flies you to that planet; reaching the end of a page carries you to the next one.
+- **Play with it.** Your ship follows the pointer and shoots bugs. Bosses talk back when poked. Tech stacks float in zero gravity. Ingredients jump into the pot. Each essay comes with a toy that argues its point.
+- **It's just a website underneath.** Real links and headings, no scripts needed to read it, and `prefers-reduced-motion` turns the flight into stills.
 
-1. **Technical Challenge** - Sustaining 60fps game loops in React requires architectural creativity
-2. **User Experience** - Traditional portfolios are boring; memorable experiences create lasting impressions
-3. **Full-Stack Showcase** - Demonstrates expertise across frontend, backend, build tooling, and content systems
+## The game
 
-## ✨ Features
+Five sectors, five bosses, and each sector is built around something real on the site. Beat SLIPPAGE and you can open the ReguTrade write-up without leaving the cabinet.
 
-- 🎮 **60fps Canvas Game Engine** - Buttery-smooth space shooter mechanics
-- 🎨 **Neon Deep Space Aesthetic** - Retro 8-bit pixel art with modern polish
-- 📝 **Markdown-Based CMS** - File-based content system with frontmatter support
-- 🚀 **Hybrid Rendering** - Canvas for performance, DOM for accessibility
-- 📱 **Mobile Optimized** - Touch controls and responsive design
-- ⚡ **Lightning Fast** - Vite for sub-second HMR, optimized production bundles
+- **Rollback.** Got hit? Rewind the world 2.5 seconds before it lands. The timeline you erased keeps flying beside you, guns and all.
+- **Upgrades** between sectors, three difficulties, a daily run with the same waves for everyone, looping after the credits, and local high scores.
+- **Keyboard, gamepad, touch and mouse.** Arrows or WASD to fly, Space to fire, Shift to focus, X to roll back, Esc to pause.
+- **Nothing is loaded.** Sprites are sculpted in code, the soundtrack is synthesised live, and the renderer is hand-written WebGL2.
 
-## 🛠️ Tech Stack
+Pages can link straight to a fight with `/?sector=1` to `/?sector=5`. Add `?pilot` to watch a robot play.
 
-### Frontend
-- **React 19** with TypeScript for type-safe component development
-- **Vite 7** for instant HMR and optimized production builds
-- **Wouter** for lightweight client-side routing
-- **TanStack Query** for server state management and data fetching
-- **Tailwind CSS 4** with custom neon-themed utilities
-- **Framer Motion** for declarative animations
-- **shadcn/ui** component library (Radix UI primitives)
+![Five sectors](docs/sectors.jpg)
 
-### Backend
-- **Express 4** for REST API and static file serving
-- **gray-matter** + **marked** for markdown parsing and rendering
-- **Drizzle ORM** with Neon PostgreSQL (infrastructure ready)
+## Run it
 
-### Build & Developer Experience
-- **TypeScript 5.6** throughout the entire stack
-- **esbuild** for lightning-fast server bundling
-- **tsx** for TypeScript execution in development
-- Custom Vite plugins for meta image generation
-
-### Game Engine Architecture
-- **Canvas API** for high-performance rendering
-- **requestAnimationFrame** for 60fps game loop
-- **React refs** for mutable game state (zero re-render overhead)
-- **Hybrid DOM/Canvas** - Critical path on Canvas, UI overlays in DOM
-
-## 🏗️ Architecture Highlights
-
-### Dual-Mode Server
-The Express server adapts to its environment:
-- **Development**: Vite middleware integration with HMR
-- **Production**: Serves pre-built static assets from `dist/public/`
-
-### Performance-First Game Loop
-Traditional React state management would cause excessive re-renders, tanking performance. The solution:
-- Game state lives in **refs**, not React state
-- Only UI elements (score, HUD) trigger React updates
-- Particle physics and collision detection run independently at 60fps
-
-### File-Based Content System
-No database required for content management:
-```
-content/
-├── blog/       # Markdown blog posts
-├── projects/   # Project case studies
-├── recipes/    # Personal recipes
-└── media/      # Images, GIFs, videos
-```
-
-Content is parsed on-demand with **gray-matter** and **marked**, cached efficiently, and served via REST endpoints.
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js 20+
-- npm or pnpm
-
-### Installation
+Needs [Bun](https://bun.sh).
 
 ```bash
-# Clone the repository
-git clone https://github.com/drsullivan13/dansullivan.git
-cd dansullivan
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
+bun install
+bun run dev      # http://localhost:5000
+bun run test     # flies every sector on every difficulty, headless
+bun run check    # types
+bun run build && bun run start
 ```
 
-Visit `http://localhost:5000` and pilot your ship!
+Set `SITE_URL` when building if the site moves. It is used for canonical links, RSS, the sitemap and the social card.
 
-### Available Commands
+## Add content
 
-```bash
-npm run dev          # Start development server (port 5000)
-npm run build        # Build for production
-npm start            # Run production build
-npm run check        # TypeScript type checking
-npm run db:push      # Sync database schema (if using DB)
-```
+Drop a markdown file in `content/projects`, `content/blog` or `content/recipes`, and media in `content/media`. It takes its place on the timeline by date. For a moment with no page of its own, such as a new job or a move, add a few lines to `content/journey`:
 
-## 📁 Project Structure
-
-```
-client/src/          # React frontend
-  ├── components/    # Reusable UI components
-  ├── game/          # Game loop and mechanics
-  ├── pages/         # Route-based page components
-  └── lib/           # API client and utilities
-
-server/              # Express backend
-  ├── routes.ts      # API endpoint definitions
-  ├── data/          # Content management system
-  └── index.ts       # Server entry point
-
-content/             # Markdown content files
-  ├── blog/          # Blog posts
-  ├── projects/      # Project case studies
-  └── recipes/       # Personal recipes
-
-shared/              # Shared TypeScript types and schemas
-```
-
-## 📝 Content Management
-
-Add new content by creating markdown files with YAML frontmatter:
-
-### Blog Post Example
-```yaml
+```md
 ---
-title: "Building for 60fps"
-subtitle: A performance manifesto
-date: 2024-09-15
-readTime: 8 min
-tags:
-  - Performance
-  - React
+title: Moved to a new city
+date: 2023-06-01
+world: moon   # arcade, ocean, eye, paper, pasta, words, star, moon or city
 ---
 
-Your markdown content here...
+One or two sentences about it.
 ```
 
-### Project Example
-```yaml
----
-title: My Project
-description: A brief description
-technologies:
-  - React
-  - TypeScript
-role: Lead Engineer
-timeframe: Q4 2024
-preview: /content/media/demo.gif
-demoUrl: https://example.com
----
+Frontmatter is checked at build time against `src/content.config.ts`. To make a sector guard a new page, change its `href` in `src/game/sim/data.ts`.
 
-Project details here...
-```
+## How it fits together
 
-Content is automatically available via API routes and rendered on the frontend.
+| Path | What it does |
+| --- | --- |
+| `src/game/sim` | The whole simulation. Deterministic, no DOM, one input per tick. |
+| `src/game/art` | Palette, pixel-art sculptor, sprites, font. Also rendered to PNG for the pages. |
+| `src/game/gfx` | WebGL2 renderer, sector backdrops, CRT pass, particles and HUD. |
+| `src/game/audio` | Sequencer, tunes and sound effects. |
+| `src/game/app.ts` | Menus, saves, and the loop that ties it together. |
+| `src/cosmos` | The universe: planets, stars, tape effects and the camera, in one shader-driven canvas. |
+| `src/voyage` | The flight, page transitions, your ship and everything playable. |
+| `src/pages` | The Astro site. Fully static. |
+| `scripts/serve.ts` | Small production server for the build. |
 
-## 🎨 Design Philosophy
-
-**Performance is not a feature—it's respect.**
-
-Every dropped frame is a micro-betrayal of user trust. This portfolio targets 60fps on all devices because smooth interfaces aren't just pleasant, they're professional.
-
-Key principles:
-- **Measure before optimizing** - Chrome DevTools and React Profiler guide all decisions
-- **Do less, faster** - Offload to GPU, batch updates, virtualize what you can
-- **Hybrid rendering** - Use the right tool for the job (Canvas for performance, DOM for accessibility)
-
-## 🤝 About Me
-
-I'm Dan Sullivan, a full-stack engineer who believes that **software should delight, not just function**. I build systems that scale (distributed event pipelines handling 10M+ events/second) and interfaces that sing (60fps game engines in React).
-
-When I'm not architecting fault-tolerant systems or optimizing render loops, you'll find me experimenting with space curry recipes or writing about interface design philosophy.
-
-**Specialties**: Performance optimization, distributed systems, full-stack TypeScript, React architecture
-
-## 📄 License
-
-MIT License - feel free to fork, modify, and use this project as inspiration for your own portfolio!
-
----
-
-**Built with ⚡ by [Dan Sullivan](https://github.com/drsullivan13)**
+MIT licensed.

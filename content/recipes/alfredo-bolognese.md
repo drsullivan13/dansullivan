@@ -1,6 +1,7 @@
 ---
 title: Alfredo Bolognese 
 description: A rich, cozy mash-up of creamy alfredo and classic bolognese—simple, hearty, and weeknight-friendly.
+date: 2025-12-02
 prepTime: 15 min
 cookTime: 30–35 min
 totalTime: ~45–50 min

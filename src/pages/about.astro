@@ -1,0 +1,32 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../../content/media/profile.png";
+import Guard from "../components/Guard.astro";
+import Base from "../layouts/Base.astro";
+import { sectorFor } from "../lib/content";
+---
+<Base title="About" description="Dan Sullivan is a software engineer who enjoys learning new technologies and building things." stock="s3" stop="origin">
+  <main id="main">
+    <header class="hero window about">
+      <div class="dust" data-solid><Image class="portrait" src={portrait} alt="Pixel-art portrait of Dan in a blue cap and maroon jacket, with a space battle behind him" widths={[400, 800]} sizes="(max-width: 800px) 100vw, 45vw" loading="eager" /></div>
+      <div class="hero-text">
+        <h1>Dan Sullivan</h1>
+        <p>I'm a software engineer who enjoys learning new technologies and building things. This site contains a collection of my interests ranging from coding to cooking and everything in between.</p>
+        <div class="actions">
+          <a class="button" href="mailto:drsullivan13@gmail.com">Email me</a>
+          <a class="button ghost" href="https://github.com/drsullivan13">GitHub</a>
+          <a class="button ghost" href="https://www.linkedin.com/in/danielsullivan2025/">LinkedIn</a>
+          <a class="button ghost" href="https://twitter.com/dansullivan_">X</a>
+        </div>
+      </div>
+    </header>
+    <div class="paper"><section class="colophon prose solo">
+      <h2>About this machine</h2>
+      <p>The front page is <a href="/">Hotfix</a>, a shoot-'em-up written from scratch in TypeScript and WebGL2. It uses no game engine, image files or audio files: the sprites are sculpted in code when the page loads, and the soundtrack is synthesised as you play.</p>
+      <p>The rollback is real. The simulation is deterministic and keeps the last two and a half seconds of itself in memory, so rewinding restores the actual world, and the ship that flies beside you afterwards is replaying what you did before you changed your mind.</p>
+      <p>Everything between the game and the words is one small universe, drawn by a shader at a third of your screen's resolution. Every page is a planet, and distance is time: the further out you fly, the longer ago it was.</p>
+      <ul class="cast" aria-label="Enemies">{["mite1_0", "moth2_0", "wasp3_0", "roach0", "heisen0", "beetle5_0", "leak0", "mite4_0", "wasp4_0", "beetle4_0"].map((n) => <li><img src={`/sprites/${n}.png`} alt="" loading="lazy" /></li>)}</ul>
+    </section></div>
+    <section class="lair window"><Guard sector={sectorFor("/about")!} /><p class="actions"><a class="button" href="/#journey">Fly the timeline</a><a class="button ghost" href="/">Play Hotfix</a></p></section>
+  </main>
+</Base>

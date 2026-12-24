@@ -1,0 +1,16 @@
+---
+import Voyage from "../../components/Voyage.astro";
+import Base from "../../layouts/Base.astro";
+import { landmarks } from "../../lib/content";
+const stops = (await landmarks()).filter((s) => s.kind === "post");
+---
+<Base title="Writing" description="Essays on interfaces and performance by Dan Sullivan." stock="blue">
+  <main id="main">
+    <header class="hero window tall index">
+      <div class="hero-text"><h1>Writing</h1><p>Essays about interfaces. Each one comes with something to play with.</p>
+        <ul class:list={["manifest", { long: stops.length > 8 }]}>{stops.map((s) => <li><a href={s.href}><b>{s.title}</b><span>{s.label}</span></a></li>)}</ul>
+      </div>
+    </header>
+    <Voyage stops={stops} />
+  </main>
+</Base>

@@ -1,0 +1,9 @@
+---
+interface Props { kind: "button" | "frames" }
+const { kind } = Astro.props;
+---
+<div class="toy" data-toy={kind} data-solid>
+  {kind === "button" && <><button type="button">Press me</button><output>Try to press it.</output></>}
+  {kind === "frames" && <><canvas width="300" height="96" role="img" aria-label="Two ships flying the same path, one at the frame rate you choose and one at full speed"></canvas>
+    <label><span>Frames a second, top ship</span><input type="range" min="4" max="60" value="12" /></label><output></output></>}
+</div>

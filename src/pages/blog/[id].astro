@@ -1,0 +1,17 @@
+---
+import { render } from "astro:content";
+import Onward from "../../components/Onward.astro";
+import Toy from "../../components/Toy.astro";
+import Base from "../../layouts/Base.astro";
+import { day, posts } from "../../lib/content";
+export async function getStaticPaths() { return (await posts()).map((p) => ({ params: { id: p.id }, props: { p } })); }
+const { p } = Astro.props, { toy } = p.data, { Content } = await render(p);
+---
+<Base title={p.data.title} description={p.data.subtitle} stock="blue" stop={p.id}>
+  <main id="main">
+    <header class="hero window tall"><div class="hero-text"><h1 data-toy={toy === "depth" ? toy : undefined}>{p.data.title}</h1><p>{p.data.subtitle}</p><p class="meta"><time datetime={p.data.date.toISOString()}>{day(p.data.date)}</time>{p.data.readTime && <span>{p.data.readTime}</span>}</p></div></header>
+    <div class="progress" aria-hidden="true"><img src="/sprites/ship.png" width="40" height="40" alt="" /></div>
+    <div class="paper"><article class="prose solo">{toy && toy !== "depth" && <Toy kind={toy} />}<Content /></article></div>
+    <Onward from={p.id} />
+  </main>
+</Base>

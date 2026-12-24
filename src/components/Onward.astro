@@ -1,0 +1,15 @@
+---
+import { landmarks } from "../lib/content";
+interface Props { from: string }
+const all = await landmarks(), i = all.findIndex((s) => s.id === Astro.props.from), pages = all.filter((s) => s.kind !== "moment");
+const next = all.slice(i + 1).find((s) => s.kind !== "moment") ?? pages[0], back = !all.slice(i + 1).some((s) => s.kind !== "moment");
+---
+<section class:list={["onward", "window", next.kind]} data-next={next.id}>
+  <div class="onward-frame">
+    <a href={next.href}>
+      <span>{back ? "End of the tape. Fast forward to" : next.date || next.kind === "origin" ? "Keep rewinding. Next stop" : "Next recipe"}</span>
+      <b>{next.title}</b>
+      <em>{next.label}</em>
+    </a>
+  </div>
+</section>
