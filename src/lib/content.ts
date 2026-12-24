@@ -5,10 +5,12 @@ import { SECTORS } from "../game/sim/data";
 
 export const posts = async () => (await getCollection("blog")).sort((a, b) => +b.data.date - +a.data.date);
 export const recipes = () => getCollection("recipes");
-/** Reads "Q4 2025" as the middle of that quarter, and "2025" as the middle of the year. */
+/** Reads "Q4 2025" as the middle of that quarter, "January 2026" as the middle of that month, and "2025" as the middle of the year. */
 export const when = (t: string): Date | undefined => {
-  const q = /Q(\d)\s+(\d{4})/.exec(t), y = /\b(\d{4})\b/.exec(t);
-  return q ? new Date(Date.UTC(+q[2], +q[1] * 3 - 2, 15)) : y ? new Date(Date.UTC(+y[1], 6, 1)) : undefined;
+  const q = /Q(\d)\s+(\d{4})/.exec(t), m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})/i.exec(t), y = /\b(\d{4})\b/.exec(t);
+  if (q) return new Date(Date.UTC(+q[2], +q[1] * 3 - 2, 15));
+  if (m) return new Date(Date.UTC(+m[2], "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[1].toLowerCase()) / 3, 15));
+  return y ? new Date(Date.UTC(+y[1], 6, 1)) : undefined;
 };
 /** Newest first. */
 export const projects = async () => (await getCollection("projects")).sort((a, b) => +(when(b.data.timeframe) ?? 0) - +(when(a.data.timeframe) ?? 0));
