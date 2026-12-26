@@ -20,7 +20,9 @@ const projects = defineCollection({
     /** Its planet, for projects no sector guards. */
     world: world.default("city"),
     preview: z.string().optional(),
-    demoUrl: z.url().optional(),
+    /** A video with sound, shown in place of the preview, which becomes its poster. */
+    film: z.string().optional(),
+    demoUrl: z.url().or(z.string().startsWith("/")).optional(),
     projectLink: z.url().optional(),
   }),
 });
