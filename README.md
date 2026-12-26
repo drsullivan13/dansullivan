@@ -47,7 +47,7 @@ Canonical links, RSS, the sitemap and the social card use the project's producti
 
 ## Add content
 
-Drop a markdown file in `content/projects`, `content/blog` or `content/recipes`, and media in `content/media`. It takes its place on the timeline by date. For a moment with no page of its own, such as a new job or a move, add a few lines to `content/journey`:
+Drop a markdown file in `content/projects`, `content/blog` or `content/recipes`, and media in `content/media`. It takes its place on the timeline by date. A project can also set `world` to pick its planet, and `date` when its `timeframe` is too vague to put it in order. For a moment with no page of its own, such as a new job or a move, add a few lines to `content/journey`:
 
 ```md
 ---

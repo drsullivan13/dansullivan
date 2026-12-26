@@ -12,8 +12,9 @@ export const when = (t: string): Date | undefined => {
   if (m) return new Date(Date.UTC(+m[2], "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[1].toLowerCase()) / 3, 15));
   return y ? new Date(Date.UTC(+y[1], 6, 1)) : undefined;
 };
+const built = (p: { data: { date?: Date; timeframe: string } }) => p.data.date ?? when(p.data.timeframe);
 /** Newest first. */
-export const projects = async () => (await getCollection("projects")).sort((a, b) => +(when(b.data.timeframe) ?? 0) - +(when(a.data.timeframe) ?? 0));
+export const projects = async () => (await getCollection("projects")).sort((a, b) => +(built(b) ?? 0) - +(built(a) ?? 0));
 
 export const day = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
@@ -41,7 +42,7 @@ const GUARDED: World[] = ["ocean", "eye", "paper", "pasta", "star"];
 export async function landmarks(): Promise<Landmark[]> {
   const world = (href: string, other: World) => { const s = sectorFor(href); return { boss: s?.id, world: s ? GUARDED[s.id - 1] : other }; };
   const all: Landmark[] = [
-    ...(await projects()).map((p): Landmark => ({ id: p.id, kind: "project", href: `/projects/${p.id}`, title: p.data.title, text: p.data.description, date: when(p.data.timeframe)?.getTime(), label: p.data.timeframe, cta: "Land here", ...world(`/projects/${p.id}`, "city") })),
+    ...(await projects()).map((p): Landmark => ({ id: p.id, kind: "project", href: `/projects/${p.id}`, title: p.data.title, text: p.data.description, date: built(p)?.getTime(), label: p.data.timeframe, cta: "Land here", ...world(`/projects/${p.id}`, p.data.world) })),
     ...(await posts()).map((p): Landmark => ({ id: p.id, kind: "post", href: `/blog/${p.id}`, title: p.data.title, text: p.data.subtitle, date: +p.data.date, label: day(p.data.date), cta: "Read it", ...world(`/blog/${p.id}`, "words") })),
     ...(await recipes()).map((r): Landmark => ({ id: r.id, kind: "recipe", href: `/recipes/${r.id}`, title: r.data.title, text: r.data.description, date: r.data.date?.getTime(), label: r.data.date ? day(r.data.date) : "", cta: "Cook it", flavour: sectorFor(`/recipes/${r.id}`) ? 0 : flavour(r.data.title), ...world(`/recipes/${r.id}`, "pasta") })),
     ...(await getCollection("journey")).map((m): Landmark => ({ id: m.id, kind: "moment", href: m.data.link, title: m.data.title, text: m.body ?? "", date: +m.data.date, label: day(m.data.date), cta: m.data.linkLabel, world: m.data.world })),
