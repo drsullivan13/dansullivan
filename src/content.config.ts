@@ -4,6 +4,8 @@ import { z } from "astro/zod";
 
 const md = (dir: string) => glob({ pattern: "**/*.md", base: `./content/${dir}` });
 
+const world = z.enum(["arcade", "ocean", "eye", "paper", "pasta", "words", "star", "moon", "city"]);
+
 const projects = defineCollection({
   loader: md("projects"),
   schema: z.object({
@@ -12,7 +14,11 @@ const projects = defineCollection({
     technologies: z.array(z.string()).default([]),
     role: z.string().default(""),
     timeframe: z.string().default(""),
+    /** Its exact place on the timeline, when the timeframe is too vague to order it. */
+    date: z.coerce.date().optional(),
     architecture: z.string().default(""),
+    /** Its planet, for projects no sector guards. */
+    world: world.default("city"),
     preview: z.string().optional(),
     demoUrl: z.url().optional(),
     projectLink: z.url().optional(),
@@ -54,7 +60,7 @@ const journey = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    world: z.enum(["arcade", "ocean", "eye", "paper", "pasta", "words", "star", "moon", "city"]).default("moon"),
+    world: world.default("moon"),
     link: z.string().optional(),
     linkLabel: z.string().default("Have a look"),
   }),
