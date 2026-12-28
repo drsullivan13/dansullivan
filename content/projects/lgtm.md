@@ -30,6 +30,8 @@ Every morning there's one new puzzle, the same for everyone, and you get one go 
 
 Each week is about one pattern, such as sliding window. Monday is gentle and Saturday isn't. On Sundays you build it yourself: five lines of code, five tries. Every puzzle ends with a prompt to try the idea on your own code.
 
+It's built to stick, too. Older puzzles come back later as one quick question, and each pattern has a card that fills up on your strong days.
+
 ## One set of rules, two apps
 
 The rules live in one engine written in Blood: marking, scoring, streaks, which lesson comes next and tile order. The web app runs it as WebAssembly, with no dependencies and no bundler, and it works offline from a phone's home screen. The iPhone app uses the same engine, with its screens drawn in Rune.
