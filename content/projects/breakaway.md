@@ -14,6 +14,8 @@ date: 2026-12-28
 architecture: Blood physics, Three.js rendering
 world: ocean
 preview: /content/media/breakaway-preview.jpg
+film: /content/media/breakaway-film.mp4
+demoUrl: https://breakaway-4im.pages.dev/
 projectLink: https://github.com/drsullivan13/breakaway
 ---
 
@@ -33,6 +35,6 @@ The physics are written in Blood and run as WebAssembly. Every rider follows the
 
 The road follows real map data, with the climbs smoothed to match the stage profile. The hills come from elevation surveys and aerial photos by IGN, France's mapping agency, and many of the village trees were placed using its laser scans. Buildings, crowds and roadside details are filled in by the game, so it's a likeness and not a replica.
 
-It's a prototype and still changing quickly. There's no hosted version yet, but the code is public and runs from a simple local server.
+It's a prototype and still changing quickly. [Play it here](https://breakaway-4im.pages.dev/), or run the [public code](https://github.com/drsullivan13/breakaway) locally.
 
 Map data © IGN and OpenStreetMap contributors. The scenery photos at the start are by [overflorian on Panoramax](https://api.panoramax.xyz/api/collections/457383d0-86f4-43ce-a602-edc28f4c297a), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
